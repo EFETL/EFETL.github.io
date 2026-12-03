@@ -190,7 +190,23 @@
       var a = new Date(d.getFullYear(), d.getMonth(), d.getDate()), b = new Date(2026, 0, 1);
       return (((Math.round((a - b) / 86400000)) % O.length) + O.length) % O.length;
     },
+    // 2026-12-03 起：每天一張 Gemini 畫的彭彭（penpen-img/01.webp～30.webp，去背 720×960，浮冰在圖裡）。
+    // 群組名稱（walker/air/head/fl/fr/wwl/wwr/shadow）照舊，門口頁的動作程式不用改；圖片沒有分開的翅膀和腳，那幾組是空的。
+    img: function (i) { var k = ((i % O.length) + O.length) % O.length + 1; return 'penpen-img/' + (k < 10 ? '0' : '') + k + '.webp'; },
     build: function (i) {
+      return '<g class="walker">' +
+        '<ellipse class="shadow" cx="160" cy="414" rx="118" ry="9" fill="rgba(18,48,90,.14)"/>' +
+        '<g class="air"><g class="bob"><g class="tilt"><g class="head pichead">' +
+        '<g class="pic"><image href="' + P.img(i) + '" x="2.5" y="0" width="315" height="420" preserveAspectRatio="xMidYMax meet"/></g>' +
+        '</g>' +
+        '<g class="fl"></g><g class="fr"></g><g class="wwl"></g><g class="wwr"></g>' +
+        '<g class="dots" fill="var(--ink)"><circle cx="262" cy="70" r="6"/><circle cx="282" cy="50" r="8"/><circle cx="304" cy="26" r="10"/></g>' +
+        '</g></g>' +
+        '<g class="rings"><circle cx="160" cy="180" r="110"/><circle cx="160" cy="180" r="110"/><circle cx="160" cy="180" r="110"/></g>' +
+        '</g></g>';
+    },
+    // 舊的向量企鵝（圖片載不到時的備案）
+    buildSvg: function (i) {
       var o = O[((i % O.length) + O.length) % O.length];
       return '<g class="walker">' +
         '<ellipse class="shadow" cx="160" cy="398" rx="108" ry="11" fill="rgba(18,48,90,.16)"/>' + (o.fx || '') +

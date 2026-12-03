@@ -192,6 +192,15 @@ svg.penguin{--pg-body:#27518f;--pg-wing:#1f4380;--cap:#3a6fc4;--ol:#4a2b2e}
 .penguin .wwl{transform-box:view-box;transform-origin:62px 215px}
 .penguin .wwr{transform-box:view-box;transform-origin:258px 215px}
 .penguin .shadow{transform-box:fill-box;transform-origin:center}
+/* Gemini picture mode (2026-12-03): one painted Pen-Pen per day; the ice floe is part of the picture.
+   Head moves rock the whole picture from the bottom (like the floe rocking on water); talking = a soft squash-and-stretch. */
+.scene.pic .floe{display:none}
+.penguin .pichead{transform-origin:160px 416px}
+.penguin .pic{transform-box:view-box;transform-origin:160px 416px}
+.stage[data-state="speaking"] .penguin .pic{animation:picTalk .34s ease-in-out infinite alternate}
+.stage[data-state="listening"] .penguin .pic{animation:picListen 1.4s ease-in-out infinite}
+@keyframes picTalk{from{transform:scale(1,1)}to{transform:scale(1.025,.975)}}
+@keyframes picListen{50%{transform:scale(1.012,.99) translateY(2px)}}
 /* the old poses only ever leaned one way: the head now does the leaning, from both sides */
 .stage[data-state="listening"] .tilt{transform:translateY(3px)}
 .stage[data-mood="oops"][data-state="speaking"] .tilt{transform:none}
@@ -355,7 +364,12 @@ svg.penguin{--pg-body:#27518f;--pg-wing:#1f4380;--cap:#3a6fc4;--ol:#4a2b2e}
   let outfitNow = -1;
   function mountOutfit() {
     outfitNow = pickOutfit();
-    document.querySelector('svg.penguin').innerHTML = OUT.build(outfitNow);
+    const svg = document.querySelector('svg.penguin');
+    svg.innerHTML = OUT.build(outfitNow);
+    svg.closest('.scene').classList.add('pic');
+    // the picture could not load (offline, blocked): fall back to the drawn penguin so the door never shows an empty floe
+    const im = svg.querySelector('image');
+    if (im) im.addEventListener('error', () => { svg.innerHTML = OUT.buildSvg(outfitNow); svg.closest('.scene').classList.remove('pic'); bindPG(); try { setX(posX); } catch (e) {} }, { once: true });
     document.getElementById('fitName').textContent = '今天的彭彭：' + OUT.list[outfitNow] + '（第 ' + (outfitNow + 1) + ' 天）';
     bindPG();
     try { setX(posX); } catch (e) {}                      // keep the penguin where it was standing (posX is not set up yet on the very first call)
